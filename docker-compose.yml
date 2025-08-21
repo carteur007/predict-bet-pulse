@@ -1,0 +1,129 @@
+version: '3.8'
+
+services:
+  # Backend API
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://root:root@007@db:5432/predictbet
+      - REDIS_URL=redis://redis:6379/0
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ./backend:/app
+      - backend_data:/app/data
+    networks:
+      - predictbet-network
+
+  # Base de données TimescaleDB (PostgreSQL extension)
+  db:
+    image: timescale/timescaledb:latest-pg14
+    environment:
+      - POSTGRES_DB=predictbet
+      - POSTGRES_USER=root
+      - POSTGRES_PASSWORD=root@007
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - predictbet-network
+
+  # Cache Redis
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - predictbet-network
+
+  # MLflow pour le suivi des expériences
+  mlflow:
+    image: mlflow/mlflow
+    ports:
+      - "5000:5000"
+    environment:
+      - BACKEND_STORE_URI=postgresql://root:root@007@db:5432/predictbet
+      - DEFAULT_ARTIFACT_ROOT=/mlflow
+    volumes:
+      - mlflow_data:/mlflow
+    depends_on:
+      - db
+    networks:
+      - predictbet-network
+
+  # Prefect pour l'orchestration des pipelines
+  prefect:
+    build: ./ml-pipeline
+    ports:
+      - "4200:4200"
+    environment:
+      - PREFECT_API_URL=http://prefect:4200/api
+      - PREFECT_API_DATABASE_CONNECTION_URL=postgresql://root:root@007@db:5432/prefect
+    volumes:
+      - prefect_data:/root/.prefect
+      - ./ml-pipeline:/app
+    depends_on:
+      - db
+    networks:
+      - predictbet-network
+
+  # Monitoring avec Prometheus et Grafana
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    networks:
+      - predictbet-network
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml
+    depends_on:
+      - prometheus
+    networks:
+      - predictbet-network
+
+  # Reverse proxy Nginx
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./ssl:/etc/nginx/ssl
+    depends_on:
+      - backend
+    networks:
+      - predictbet-network
+
+volumes:
+  db_data:
+  redis_data:
+  mlflow_data:
+  prefect_data:
+  backend_data:
+  prometheus_data:
+  grafana_data:
+
+
+networks:
+  predictbet-network:
+    driver: bridge
