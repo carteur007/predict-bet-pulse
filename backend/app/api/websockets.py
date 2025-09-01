@@ -1,5 +1,8 @@
 from fastapi import WebSocket, WebSocketDisconnect
 import asyncio
+import json
+import random
+from datetime import datetime
 
 
 class WebSocketManager:
@@ -25,8 +28,24 @@ class WebSocketManager:
         try:
             while True:
                 # Envoi périodique des value bets mis à jour
-                await manager.send_personal_message("Test message", websocket)
-                await asyncio.sleep(10)
+                await manager.send_personal_message("Websorket Connecte!", websocket)
+                # Simuler l'envoi de données de value bets
+
+                simulated_data = {
+                    "type": "value_bet_update",
+                    "data": {
+                        "match_id": f"match_{random.randint(1000, 9999)}",
+                        "sport": random.choice(["football", "basketball", "tennis"]),
+                        "home_team": f"Team_{random.randint(1, 20)}",
+                        "away_team": f"Team_{random.randint(1, 20)}",
+                        "value": round(random.uniform(0.1, 0.5), 2),
+                        "confidence": round(random.uniform(0.6, 0.9), 2),
+                        "timestamp": datetime.now().isoformat(),
+                    },
+                }
+
+                await self.send_personal_message(json.dumps(simulated_data), websocket)
+                await asyncio.sleep(10)  # Envoyer toutes les 10 secondes pour les tests
         except WebSocketDisconnect:
             self.disconnect(websocket)
         except Exception as e:

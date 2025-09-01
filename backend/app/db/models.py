@@ -24,6 +24,19 @@ class User(Base):
     email = Column(String, unique=True, index=True)
     hashed_password = Column(String)
     is_active = Column(Boolean, default=True)
+    is_verified = Column(Boolean, default=False)
+    verification_token = Column(
+        String, unique=True, nullable=True
+    )  # Token de vérification
+    role = Column(String, default="user")  # Nouveau champ pour les rôles
+    login_attempts = Column(
+        Integer, default=0
+    )  # Nouveau champ pour les tentatives de connexion
+    locked_until = Column(
+        DateTime, nullable=True
+    )  # Nouveau champ pour le verrouillage de compte
+    last_login = Column(DateTime, nullable=True)  # Nouveau champ pour le dernier login
+
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
     updated_at = Column(
         DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow

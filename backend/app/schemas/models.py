@@ -1,8 +1,18 @@
 # backend/app/schemas/models.py
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, EmailStr
 from datetime import datetime
 from typing import Optional, List
+
+
+class User(BaseModel):
+    id: int
+    email: EmailStr
+    is_active: bool
+    is_verified: bool
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True, protected_namespaces=())
 
 
 class ValueBet(BaseModel):
