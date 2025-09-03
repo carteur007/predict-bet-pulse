@@ -1,0 +1,138 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Predict Bet Pulse - Gestion des Prédictions{% endblock %}
+
+{% block content %}
+<div class="section-title">
+    <h2>Gestion des Prédictions</h2>
+    <button class="btn btn-primary" onclick="generatePredictions()">
+        <i class="fas fa-cog"></i> Générer des Prédictions
+    </button>
+</div>
+
+<div class="dashboard-cards">
+    <div class="card">
+        <div class="card-header">
+            <h4>Prédictions Totales</h4>
+            <div class="card-icon bg-primary">
+                <i class="fas fa-chart-line"></i>
+            </div>
+        </div>
+        <h3>{{ predictions|length }}</h3>
+        <p>Prédictions générées</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Précision Moyenne</h4>
+            <div class="card-icon bg-success">
+                <i class="fas fa-bullseye"></i>
+            </div>
+        </div>
+        <h3>{{ average_accuracy|default(0) * 100 | round(2) }}%</h3>
+        <p>Précision des prédictions</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Modèles Actifs</h4>
+            <div class="card-icon bg-warning">
+                <i class="fas fa-robot"></i>
+            </div>
+        </div>
+        <h3>{{ active_models_count|default(1) }}</h3>
+        <p>Modèles ML actifs</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Dernière Mise à Jour</h4>
+            <div class="card-icon bg-info">
+                <i class="fas fa-sync"></i>
+            </div>
+        </div>
+        <h3>{{ last_update_time|default('N/A') }}</h3>
+        <p>Dernière génération</p>
+    </div>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Match</th>
+                <th>Modèle</th>
+                <th>Victoire Domicile</th>
+                <th>Match Nul</th>
+                <th>Victoire Extérieur</th>
+                <th>Confiance</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for prediction in predictions %}
+            <tr>
+                <td>{{ prediction.id }}</td>
+                <td>{{ prediction.match.home_team }} vs {{ prediction.match.away_team }}</td>
+                <td>{{ prediction.prediction_model_version }}</td>
+                <td>{{ "%.2f"|format(prediction.home_win_prob * 100) }}%</td>
+                <td>{{ "%.2f"|format(prediction.draw_prob * 100) }}%</td>
+                <td>{{ "%.2f"|format(prediction.away_win_prob * 100) }}%</td>
+                <td>{{ "%.2f"|format(prediction.confidence * 100) }}%</td>
+                <td>{{ prediction.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td class="actions">
+                    <button class="action-btn edit-btn" onclick="viewPrediction('{{ prediction.id | tojson }}')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="action-btn delete-btn" onclick="deletePrediction('{{ prediction.id | tojson }}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Prediction Details Modal -->
+<div class="modal" id="predictionDetailsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Détails de la Prédiction</h3>
+            <span class="close" onclick="closeModal('predictionDetailsModal')">&times;</span>
+        </div>
+        <div id="predictionDetails">
+            <!-- Les détails de la prédiction seront chargés ici -->
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="closeModal('predictionDetailsModal')">Fermer</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function generatePredictions() {
+        if (confirm('Générer de nouvelles prédictions? Cela peut prendre plusieurs minutes.')) {
+            alert('Génération des prédictions en cours...');
+            // Ici, vous implémenteriez la logique pour générer des prédictions
+        }
+    }
+
+    function viewPrediction(predictionId) {
+        alert('Affichage des détails de la prédiction ID: ' + predictionId);
+        // Ici, vous implémenteriez la logique pour afficher les détails d'une prédiction
+        openModal('predictionDetailsModal');
+    }
+
+    function deletePrediction(predictionId) {
+        if (confirm('Êtes-vous sûr de vouloir supprimer cette prédiction?')) {
+            alert('Prédiction ID: ' + predictionId + ' supprimée');
+            // Ici, vous implémenteriez la logique pour supprimer une prédiction
+        }
+    }
+</script>
+{% endblock %}

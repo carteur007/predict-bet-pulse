@@ -1,0 +1,162 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Predict Bet Pulse - Gestion des Matches{% endblock %}
+
+{% block content %}
+<div class="section-title">
+    <h2>Gestion des Matches</h2>
+    <button class="btn btn-primary" onclick="openModal('importMatchesModal')">
+        <i class="fas fa-upload"></i> Importer des Matches
+    </button>
+</div>
+
+<div class="dashboard-cards">
+    <div class="card">
+        <div class="card-header">
+            <h4>Matches Totaux</h4>
+            <div class="card-icon bg-primary">
+                <i class="fas fa-futbol"></i>
+            </div>
+        </div>
+        <h3>{{ total_matches|default(0) }}</h3>
+        <p>Matches enregistrés</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Value Bets</h4>
+            <div class="card-icon bg-success">
+                <i class="fas fa-chart-line"></i>
+            </div>
+        </div>
+        <h3>{{ value_bets_count|default(0) }}</h3>
+        <p>Matches avec value bet</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>À Venir</h4>
+            <div class="card-icon bg-warning">
+                <i class="fas fa-clock"></i>
+            </div>
+        </div>
+        <h3>{{ upcoming_matches_count|default(0) }}</h3>
+        <p>Matches à venir</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Terminés</h4>
+            <div class="card-icon bg-info">
+                <i class="fas fa-check-circle"></i>
+            </div>
+        </div>
+        <h3>{{ completed_matches_count|default(0) }}</h3>
+        <p>Matches terminés</p>
+    </div>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Sport</th>
+                <th>Ligue</th>
+                <th>Équipes</th>
+                <th>Date</th>
+                <th>Cote</th>
+                <th>Value</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for match in matches %}
+            <tr>
+                <td>{{ match.id }}</td>
+                <td>{{ match.sport }}</td>
+                <td>{{ match.league }}</td>
+                <td>{{ match.home_team }} vs {{ match.away_team }}</td>
+                <td>{{ match.time.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ match.odds }}</td>
+                <td>
+                    <span class="status {% if match.value > 0.1 %}status-active{% else %}status-inactive{% endif %}">
+                        {{ "%.2f"|format(match.value) }}
+                    </span>
+                </td>
+                <td>
+                    <span
+                        class="status {% if match.status == 'completed' %}status-active{% else %}status-inactive{% endif %}">
+                        {{ match.status }}
+                    </span>
+                </td>
+                <td class="actions">
+                    <button class="action-btn edit-btn" onclick="editMatch('{{ match.id }}')">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="action-btn delete-btn" onclick="deleteMatch('{{ match.id }}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Import Matches Modal -->
+<div class="modal" id="importMatchesModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Importer des Matches</h3>
+            <span class="close" onclick="closeModal('importMatchesModal')">&times;</span>
+        </div>
+        <form>
+            <div class="form-group">
+                <label for="importSource">Source de données</label>
+                <select id="importSource">
+                    <option value="api">API Sportive</option>
+                    <option value="csv">Fichier CSV</option>
+                    <option value="manual">Saisie manuelle</option>
+                </select>
+            </div>
+            <div class="form-group" id="csvFileGroup" style="display: none;">
+                <label for="csvFile">Fichier CSV</label>
+                <input type="file" id="csvFile" accept=".csv">
+            </div>
+            <div class="form-group" id="apiConfigGroup">
+                <label for="apiEndpoint">Endpoint API</label>
+                <input type="text" id="apiEndpoint" placeholder="https://api.example.com/matches">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" onclick="closeModal('importMatchesModal')">Annuler</button>
+                <button type="submit" class="btn btn-primary">Importer</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function editMatch(matchId) {
+        alert('Modification du match ID: ' + matchId);
+        // Ici, vous implémenteriez la logique pour éditer un match
+    }
+
+    function deleteMatch(matchId) {
+        if (confirm('Êtes-vous sûr de vouloir supprimer ce match?')) {
+            alert('Match ID: ' + matchId + ' supprimé');
+            // Ici, vous implémenteriez la logique pour supprimer un match
+        }
+    }
+
+    // Afficher/masquer les champs en fonction de la source sélectionnée
+    document.getElementById('importSource').addEventListener('change', function () {
+        const source = this.value;
+        document.getElementById('csvFileGroup').style.display = source === 'csv' ? 'block' : 'none';
+        document.getElementById('apiConfigGroup').style.display = source === 'api' ? 'block' : 'none';
+    });
+</script>
+{% endblock %}

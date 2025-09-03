@@ -1,0 +1,163 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Predict Bet Pulse - Gestion des Utilisateurs{% endblock %}
+
+{% block content %}
+<div class="section-title">
+    <h2>Gestion des Utilisateurs</h2>
+    <button class="btn btn-primary" onclick="openModal('addUserModal')">
+        <i class="fas fa-plus"></i> Nouvel Utilisateur
+    </button>
+</div>
+
+<div class="dashboard-cards">
+    <div class="card">
+        <div class="card-header">
+            <h4>Utilisateurs Totaux</h4>
+            <div class="card-icon bg-primary">
+                <i class="fas fa-users"></i>
+            </div>
+        </div>
+        <h3>{{ total_users }}</h3>
+        <p>Utilisateurs inscrits</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Utilisateurs Actifs</h4>
+            <div class="card-icon bg-success">
+                <i class="fas fa-user-check"></i>
+            </div>
+        </div>
+        <h3>{{ active_users }}</h3>
+        <p>Utilisateurs actifs</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Emails Vérifiés</h4>
+            <div class="card-icon bg-info">
+                <i class="fas fa-envelope"></i>
+            </div>
+        </div>
+        <h3>{{ verified_users }}</h3>
+        <p>Emails vérifiés</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Administrateurs</h4>
+            <div class="card-icon bg-warning">
+                <i class="fas fa-user-shield"></i>
+            </div>
+        </div>
+        <h3>{{ admin_users }}</h3>
+        <p>Utilisateurs administrateurs</p>
+    </div>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Statut</th>
+                <th>Email Vérifié</th>
+                <th>Inscription</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.role }}</td>
+                <td>
+                    <span class="status {% if user.is_active %}status-active{% else %}status-inactive{% endif %}">
+                        {% if user.is_active %}Actif{% else %}Inactif{% endif %}
+                    </span>
+                </td>
+                <td>
+                    <span class="status {% if user.is_verified %}status-active{% else %}status-inactive{% endif %}">
+                        {% if user.is_verified %}Oui{% else %}Non{% endif %}
+                    </span>
+                </td>
+                <td>
+                    {% if user.created_at %}
+                    {{ user.created_at.strftime('%d/%m/%Y') }}
+                    {% else %}
+                    NULL
+                    {% endif %}
+                </td>
+                <td class="actions">
+                    <button class="action-btn edit-btn" onclick="editUser('{{ user.id | tojson }}')">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="action-btn delete-btn" onclick="deleteUser('{{ user.id | tojson }}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal" id="addUserModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Ajouter un Nouvel Utilisateur</h3>
+            <span class="close" onclick="closeModal('addUserModal')">&times;</span>
+        </div>
+        <form>
+            <div class="form-group">
+                <label for="userEmail">Email</label>
+                <input type="email" id="userEmail" placeholder="exemple@email.com" required>
+            </div>
+            <div class="form-group">
+                <label for="userPassword">Mot de passe</label>
+                <input type="password" id="userPassword" placeholder="Mot de passe" required>
+            </div>
+            <div class="form-group">
+                <label for="userRole">Rôle</label>
+                <select id="userRole">
+                    <option value="user">Utilisateur</option>
+                    <option value="admin">Administrateur</option>
+                    <option value="moderator">Modérateur</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="userStatus">Statut</label>
+                <select id="userStatus">
+                    <option value="active">Actif</option>
+                    <option value="inactive">Inactif</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" onclick="closeModal('addUserModal')">Annuler</button>
+                <button type="submit" class="btn btn-primary">Créer l'Utilisateur</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function editUser(userId) {
+        alert('Modification de l\'utilisateur ID: ' + userId);
+        // Ici, vous implémenteriez la logique pour éditer un utilisateur
+    }
+
+    function deleteUser(userId) {
+        if (confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur?')) {
+            alert('Utilisateur ID: ' + userId + ' supprimé');
+            // Ici, vous implémenteriez la logique pour supprimer un utilisateur
+        }
+    }
+</script>
+{% endblock %}

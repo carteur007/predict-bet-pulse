@@ -1,0 +1,127 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Predict Bet Pulse - Journal d'Audit{% endblock %}
+
+{% block content %}
+<div class="section-title">
+    <h2>Journal d'Audit</h2>
+    <button class="btn btn-primary" onclick="exportAuditLog()">
+        <i class="fas fa-download"></i> Exporter le Journal
+    </button>
+</div>
+
+<div class="dashboard-cards">
+    <div class="card">
+        <div class="card-header">
+            <h4>Événements Totaux</h4>
+            <div class="card-icon bg-primary">
+                <i class="fas fa-history"></i>
+            </div>
+        </div>
+        <h3>{{ total_events }}</h3>
+        <p>Événements enregistrés</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Aujourd'hui</h4>
+            <div class="card-icon bg-success">
+                <i class="fas fa-calendar-day"></i>
+            </div>
+        </div>
+        <h3>{{ today_events_count }}</h3>
+        <p>Événements aujourd'hui</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Utilisateurs Actifs</h4>
+            <div class="card-icon bg-warning">
+                <i class="fas fa-user-clock"></i>
+            </div>
+        </div>
+        <h3>{{ active_users_count }}</h3>
+        <p>Utilisateurs actifs ce mois</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Erreurs</h4>
+            <div class="card-icon bg-danger">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+        </div>
+        <h3>{{ error_events_count }}</h3>
+        <p>Événements d'erreur</p>
+    </div>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Date/Heure</th>
+                <th>Utilisateur</th>
+                <th>Action</th>
+                <th>Détails</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in audit_logs %}
+            <tr>
+                <td>{{ log.id }}</td>
+                <td>{{ log.created_at.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                <td>{{ log.user.email if log.user else 'Système' }}</td>
+                <td>{{ log.action }}</td>
+                <td>{{ log.details[:50] }}{% if log.details|length > 50 %}...{% endif %}</td>
+                <td>
+                    <span
+                        class="status {% if log.status == 'success' %}status-active{% else %}status-inactive{% endif %}">
+                        {{ log.status }}
+                    </span>
+                </td>
+                <td class="actions">
+                    <button class="action-btn edit-btn" onclick="viewAuditDetails('{{ log.id | tojson }}')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Audit Details Modal -->
+<div class="modal" id="auditDetailsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Détails de l'Événement d'Audit</h3>
+            <span class="close" onclick="closeModal('auditDetailsModal')">&times;</span>
+        </div>
+        <div id="auditDetails">
+            <!-- Les détails de l'événement d'audit seront chargés ici -->
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" onclick="closeModal('auditDetailsModal')">Fermer</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function exportAuditLog() {
+        alert('Export du journal d\'audit en cours...');
+        // Ici, vous implémenteriez la logique pour exporter le journal d'audit
+    }
+
+    function viewAuditDetails(logId) {
+        alert('Affichage des détails de l\'événement d\'audit ID: ' + logId);
+        // Ici, vous implémenteriez la logique pour afficher les détails d'un événement d'audit
+        openModal('auditDetailsModal');
+    }
+</script>
+{% endblock %}

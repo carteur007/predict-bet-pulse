@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Predict Bet Pulse - Administration{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"
+        integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{{ url_for('static', path='css/admin.css') }}">
+</head>
+
+<body>
+    <div class="menu-toggle">
+        <i class="fas fa-bars"></i>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>
+                <i class="fas fa-chart-line"></i>
+                <span>Predict Bet Pulse</span>
+            </h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('admin_dashboard') }}"
+                    class="{% if request.url.path == '/admin' %}active{% endif %}"><i class="fas fa-home"></i>
+                    <span>Dashboard</span></a></li>
+            <li><a href="{{ url_for('admin_users') }}"
+                    class="{% if request.url.path == '/admin/users' %}active{% endif %}"><i class="fas fa-users"></i>
+                    <span>Utilisateurs</span></a></li>
+            <li><a href="{{ url_for('admin_roles') }}"
+                    class="{% if request.url.path == '/admin/roles' %}active{% endif %}"><i
+                        class="fas fa-user-lock"></i> <span>Rôles & Permissions</span></a></li>
+            <li><a href="{{ url_for('admin_matches') }}"
+                    class="{% if request.url.path == '/admin/matches' %}active{% endif %}"><i class="fas fa-futbol"></i>
+                    <span>Matches</span></a></li>
+            <li><a href="{{ url_for('admin_predictions') }}"
+                    class="{% if request.url.path == '/admin/predictions' %}active{% endif %}"><i
+                        class="fas fa-chart-line"></i> <span>Prédictions</span></a></li>
+            <li><a href="{{ url_for('admin_audit') }}"
+                    class="{% if request.url.path == '/admin/audit' %}active{% endif %}"><i class="fas fa-history"></i>
+                    <span>Audit Log</span></a></li>
+
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Rechercher...">
+            </div>
+            <div class="user-info">
+                <div class="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </div>
+                <div class="user-avatar">{{ user.email[0]|upper }}</div>
+                <div class="user-details">
+                    <div class="user-name">{{ user.email }}</div>
+                    <div class="user-role">{{ user.role }}</div>
+                </div>
+                <a href="/admin/logout" style="margin-left: 15px; color: var(--danger);">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+                <!-- 
+                <div class="user-avatar">AD</div>
+                <div class="user-details">
+                    <div class="user-name">Admin</div>
+                    <div class="user-role">Administrateur</div>
+                </div>
+                -->
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Modals -->
+    {% block modals %}{% endblock %}
+
+    <script src="{{ url_for('static', path='js/admin.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

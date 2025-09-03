@@ -3,6 +3,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 import time
 import logging
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -11,6 +12,10 @@ class SecurityMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         # Logging des requêtes
         start_time = time.time()
+
+        # Logging des informations de session
+        logger.info(f"Request path: {request.url.path}")
+        logger.info(f"Cookies: {request.cookies}")
 
         # Headers de sécurité
         response = await call_next(request)
@@ -22,7 +27,21 @@ class SecurityMiddleware(BaseHTTPMiddleware):
         response.headers["Strict-Transport-Security"] = (
             "max-age=31536000; includeSubDomains"
         )
-        response.headers["Content-Security-Policy"] = "default-src 'self'"
+        # Remplacer la ligne Content-Security-Policy par :
+        if os.environ.get("ENVIRONMENT") == "development":
+            # Désactiver CSP en développement pour faciliter le débogage
+            response.headers["Content-Security-Policy"] = (
+                "default-src * 'unsafe-inline' 'unsafe-eval';"
+            )
+        else:
+            # Politique stricte en production
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self';"
+                "style-src 'self' https://cdnjs.cloudflare.com; "
+                "font-src 'self' https://cdnjs.cloudflare.com; "
+                "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+                "img-src 'self' data:; "
+            )
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "geolocation=(), microphone=()"
 

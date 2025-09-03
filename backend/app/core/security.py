@@ -49,3 +49,16 @@ def verify_verification_token(token: str):
         return email
     except JWTError:
         return None
+
+
+def verify_token(token: str):
+    try:
+        payload = jwt.decode(
+            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
+        )
+        email: str = payload.get("sub")
+        if email is None:
+            return None
+        return email
+    except JWTError:
+        return None

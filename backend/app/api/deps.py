@@ -1,11 +1,13 @@
 # backend/app/api/deps.py
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.db.models import User
 from app.core.config import settings
+from app.core.security import verify_token
+
 
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 
@@ -46,6 +48,40 @@ async def get_verified_user(
             detail="Vérification de l'Email requise pour accéder à cette ressource",
         )
     return current_user
+
+
+# Middleware pour vérifier l'authentification admin
+async def get_admin_user(request: Request, db: Session = Depends(get_db)):
+    token = request.cookies.get("access_token")
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+            headers={"Location": "/admin/login"},
+        )
+
+    try:
+        # Vérifier le token (cette fonction doit être implémentée)
+
+        email = verify_token(token)
+        if not email:
+            raise HTTPException(
+                status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+                headers={"Location": "/admin/login"},
+            )
+
+        user = db.query(User).filter(User.email == email).first()
+        if not user or user.role != "admin":
+            raise HTTPException(
+                status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+                headers={"Location": "/admin/login"},
+            )
+
+        return user
+    except:
+        raise HTTPException(
+            status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+            headers={"Location": "/admin/login"},
+        )
 
 
 # un middleware pour vérifier que l'utilisateur a validé son email et s'est authentifier  avant d'accéder aux endpoints protégés :

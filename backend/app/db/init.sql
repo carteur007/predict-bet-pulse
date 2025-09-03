@@ -7,6 +7,9 @@ SELECT create_hypertable('predictions', 'created_at', if_not_exists => TRUE);
 SELECT create_hypertable('value_bets', 'detected_at', if_not_exists => TRUE);
 SELECT create_hypertable('audit_logs', 'created_at', if_not_exists => TRUE);
 
+INSERT INTO users (email, hashed_password, is_active, is_verified, role) 
+VALUES ('admin@example.com', '$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', true, true, 'admin');
+
 -- Index pour améliorer les performances des requêtes
 CREATE INDEX IF NOT EXISTS idx_matches_sport ON matches(sport);
 CREATE INDEX IF NOT EXISTS idx_matches_league ON matches(league);

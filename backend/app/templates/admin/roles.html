@@ -1,0 +1,211 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Predict Bet Pulse - Gestion des Rôles et Permissions{% endblock %}
+
+{% block content %}
+<div class="section-title">
+    <h2>Gestion des Rôles</h2>
+    <button class="btn btn-primary" onclick="openModal('addRoleModal')">
+        <i class="fas fa-plus"></i> Nouveau Rôle
+    </button>
+</div>
+
+<div class="dashboard-cards">
+    <div class="card">
+        <div class="card-header">
+            <h4>Rôles</h4>
+            <div class="card-icon bg-primary">
+                <i class="fas fa-user-tag"></i>
+            </div>
+        </div>
+        <h3>{{ roles|length }}</h3>
+        <p>Rôles définis dans le système</p>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h4>Permissions</h4>
+            <div class="card-icon bg-success">
+                <i class="fas fa-key"></i>
+            </div>
+        </div>
+        <h3>38</h3>
+        <p>Permissions disponibles</p>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h4>Utilisateurs</h4>
+            <div class="card-icon bg-warning">
+                <i class="fas fa-users"></i>
+            </div>
+        </div>
+        <h3>{{ users_count }}</h3>
+        <p>Utilisateurs actifs</p>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <h4>Audit</h4>
+            <div class="card-icon bg-danger">
+                <i class="fas fa-history"></i>
+            </div>
+        </div>
+        <h3>267</h3>
+        <p>Événements ce mois-ci</p>
+    </div>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Nom du Rôle</th>
+                <th>Description</th>
+                <th>Utilisateurs</th>
+                <th>Permissions</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for role in roles %}
+            <tr>
+                <td>{{ role.name }}</td>
+                <td>{{ role.description }}</td>
+                <td>{{ role.user_count }}</td>
+                <td>{{ role.permission_count }}</td>
+                <td>
+                    <span class="status {% if role.is_active %}status-active{% else %}status-inactive{% endif %}">
+                        {% if role.is_active %}Actif{% else %}Inactif{% endif %}
+                    </span>
+                </td>
+                <td class="actions">
+                    <button class="action-btn edit-btn" onclick="editRole('{{ role.name }}')">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="action-btn delete-btn" onclick="deleteRole('{{ role.name }}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="section-title">
+    <h2>Permissions du Rôle: Administrateur</h2>
+</div>
+
+<div class="card">
+    <h4>Permissions des Données</h4>
+    <div class="permission-grid">
+        <div class="permission-item">
+            <input type="checkbox" id="data_read" checked>
+            <label for="data_read">Lire les données</label>
+        </div>
+        <div class="permission-item">
+            <input type="checkbox" id="data_write" checked>
+            <label for="data_write">Écrire des données</label>
+        </div>
+        <div class="permission-item">
+            <input type="checkbox" id="data_export" checked>
+            <label for="data_export">Exporter des données</label>
+        </div>
+        <div class="permission-item">
+            <input type="checkbox" id="data_import" checked>
+            <label for="data_import">Importer des données</label>
+        </div>
+    </div>
+
+    <h4 class="permission-category">Permissions des Modèles ML</h4>
+    <div class="permission-grid">
+        <div class="permission-item">
+            <input type="checkbox" id="ml_train" checked>
+            <label for="ml_train">Entraîner des modèles</label>
+        </div>
+        <div class="permission-item">
+            <input type="checkbox" id="ml_evaluate" checked>
+            <label for="ml_evaluate">Évaluer des modèles</label>
+        </div>
+        <div class="permission-item">
+            <input type="checkbox" id="ml_deploy" checked>
+            <label for="ml_deploy">Déployer des modèles</label>
+        </div>
+        <div class="permission-item">
+            <input type="checkbox" id="ml_monitor" checked>
+            <label for="ml_monitor">Surveiller les modèles</label>
+        </div>
+    </div>
+
+    <h4 class="permission-category">Permissions des Prédictions</h4>
+    <div class="permission-grid">
+        <div class="permission-item">
+            <input type="checkbox" id="prediction_create" checked>
+            <label for="prediction_create">Créer des prédictions</label>
+        </div>
+        <div class="permission-item">
+            <input type="checkbox" id="prediction_view" checked>
+            <label for="prediction_view">Voir les prédictions</label>
+        </div>
+        <div class="permission-item">
+            <input type="checkbox" id="prediction_edit" checked>
+            <label for="prediction_edit">Modifier les prédictions</label>
+        </div>
+        <div class="permission-item">
+            <input type="checkbox" id="prediction_delete" checked>
+            <label for="prediction_delete">Supprimer les prédictions</label>
+        </div>
+    </div>
+
+    <div style="margin-top: 30px; text-align: center;">
+        <button class="btn btn-success"><i class="fas fa-save"></i> Enregistrer les Permissions</button>
+    </div>
+</div>
+
+<!-- Add Role Modal -->
+<div class="modal" id="addRoleModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Ajouter un Nouveau Rôle</h3>
+            <span class="close" onclick="closeModal('addRoleModal')">&times;</span>
+        </div>
+        <form>
+            <div class="form-group">
+                <label for="roleName">Nom du Rôle</label>
+                <input type="text" id="roleName" placeholder="Ex: Data Analyst" required>
+            </div>
+            <div class="form-group">
+                <label for="roleDescription">Description</label>
+                <textarea id="roleDescription" placeholder="Description des permissions de ce rôle..."
+                    required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="roleStatus">Statut</label>
+                <select id="roleStatus">
+                    <option value="active">Actif</option>
+                    <option value="inactive">Inactif</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" onclick="closeModal('addRoleModal')">Annuler</button>
+                <button type="submit" class="btn btn-primary">Créer le Rôle</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function editRole(roleName) {
+        alert('Modification du rôle: ' + roleName);
+        // Ici, vous implémenteriez la logique pour éditer un rôle
+    }
+
+    function deleteRole(roleName) {
+        if (confirm('Êtes-vous sûr de vouloir supprimer le rôle "' + roleName + '"?')) {
+            alert('Rôle "' + roleName + '" supprimé');
+            // Ici, vous implémenteriez la logique pour supprimer un rôle
+        }
+    }
+</script>
+{% endblock %}

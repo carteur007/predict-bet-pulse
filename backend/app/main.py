@@ -10,6 +10,8 @@ from app.core.config import settings
 from app.middleware.security import SecurityMiddleware, RateLimitMiddleware
 from app.core.exception_handlers import setup_exception_handlers
 from prometheus_fastapi_instrumentator import Instrumentator
+from fastapi.staticfiles import StaticFiles
+from app.api.endpoints import admin
 
 
 @asynccontextmanager
@@ -18,7 +20,7 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     yield
     # Nettoyer à l'arrêt
-    await manager.disconnect_all()
+    await manager.disconnect()
 
 
 app = FastAPI(
@@ -65,6 +67,11 @@ app.include_router(predictions.router, prefix="/api/predictions", tags=["predict
 app.include_router(
     notifications.router, prefix="/api/notifications", tags=["notifications"]
 )
+# Ajoutez le routeur d'administration dans backend/app/main.py :
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+
+app.include_router(admin.router, tags=["admin"])
+
 
 # Route WebSocket
 app.add_websocket_route("/ws", manager.websocket_endpoint)

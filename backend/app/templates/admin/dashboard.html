@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Predict Bet Pulse - Tableau de bord Admin{% endblock %}
+
+{% block content %}
+<div class="section-title">
+    <h2>Tableau de bord Administrateur</h2>
+</div>
+
+<div class="dashboard-cards">
+    <div class="card">
+        <div class="card-header">
+            <h4>Utilisateurs totaux</h4>
+            <div class="card-icon bg-primary">
+                <i class="fas fa-users"></i>
+            </div>
+        </div>
+        <h3>{{ total_users }}</h3>
+        <p>Utilisateurs inscrits</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Administrateurs</h4>
+            <div class="card-icon bg-success">
+                <i class="fas fa-user-shield"></i>
+            </div>
+        </div>
+        <h3>{{ admin_users }}</h3>
+        <p>Utilisateurs administrateurs</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Matches</h4>
+            <div class="card-icon bg-warning">
+                <i class="fas fa-futbol"></i>
+            </div>
+        </div>
+        <h3>0</h3>
+        <p>Matches analysés</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Prédictions</h4>
+            <div class="card-icon bg-danger">
+                <i class="fas fa-chart-line"></i>
+            </div>
+        </div>
+        <h3>0</h3>
+        <p>Prédictions générées</p>
+    </div>
+</div>
+
+<div class="section-title">
+    <h2>Activité récente</h2>
+</div>
+
+<div class="card">
+    <p>Aucune activité récente à afficher pour le moment.</p>
+</div>
+{% endblock %}

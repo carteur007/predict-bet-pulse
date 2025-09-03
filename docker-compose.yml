@@ -10,6 +10,7 @@ services:
       - DATABASE_URL=postgresql://root:root%40007@db:5432/predictbet
       - REDIS_URL=redis://redis:6379/0
       - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - ENVIRONMENT=development
     depends_on:
       - db
       - redis

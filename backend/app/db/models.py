@@ -48,6 +48,11 @@ class User(Base):
     )
     predictions = relationship("Prediction", back_populates="user")
 
+    # Optional: Add a default value for existing records
+    def __init__(self, **kwargs):
+        kwargs.setdefault("prediction_model_version", "v1.0")  # Set default version
+        super().__init__(**kwargs)
+
 
 class Match(Base):
     __tablename__ = "matches"
@@ -104,7 +109,7 @@ class Prediction(Base):
     id = Column(Integer, primary_key=True, index=True)
     match_id = Column(String, ForeignKey("matches.id"))
     user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-    prediction_model_version = Column(String)
+    prediction_model_version = Column(String, nullable=True)
     home_win_prob = Column(Float)
     draw_prob = Column(Float)
     away_win_prob = Column(Float)
